@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  sessions     Session[]
+}
+
+/// Only a SHA-256 hash of the session token is stored.
+model Session {
+  tokenHash String   @id
+  adminId   String
+  expiresAt DateTime
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+}
+
+model Profile {
+  id          Int      @id @default(1)
+  name        String
+  title       String
+  typingWords String[]
+  bio         String
+  email       String
+  github      String
+  linkedin    String
+  location    String   @default("")
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  title        String
+  slug         String   @unique
+  summary      String
+  description  String   @default("")
+  architecture String   @default("")
+  challenges   String   @default("")
+  tags         String[]
+  imageUrl     String   @default("")
+  liveUrl      String   @default("")
+  repoUrl      String   @default("")
+  published    Boolean  @default(true)
+  views        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  excerpt   String
+  content   String
+  tags      String[]
+  published Boolean  @default(true)
+  views     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id       String @id @default(cuid())
+  name     String
+  category String
+  level    Int
+  order    Int    @default(0)
+}
+
+enum TimelineKind {
+  EXPERIENCE
+  EDUCATION
+  CERTIFICATION
+}
+
+model TimelineEntry {
+  id      String       @id @default(cuid())
+  kind    TimelineKind
+  title   String
+  org     String       @default("")
+  period  String       @default("")
+  details String       @default("")
+  order   Int          @default(0)
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  body      String
+  read      Boolean  @default(false)
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+}
+
+/// Uploaded images live in Postgres because Vercel's disk is not persistent.
+model Image {
+  id        String   @id @default(cuid())
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
+model PageView {
+  path  String
+  day   DateTime @db.Date
+  count Int      @default(0)
+
+  @@id([path, day])
+}
