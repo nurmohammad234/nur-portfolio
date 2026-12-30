@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ThemeToggle } from "./theme-toggle";
 
 const links = [
-  ["Projects", "/#projects"], ["Timeline", "/#timeline"], ["Skills", "/#skills"],
+  ["Services", "/#services"], ["Projects", "/#projects"], ["Timeline", "/#timeline"], ["Skills", "/#skills"],
   ["Blog", "/blog"], ["Resume", "/resume"], ["Contact", "/#contact"],
 ];
 

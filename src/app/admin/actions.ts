@@ -12,7 +12,7 @@ export type FormState = { error?: string; saved?: number };
 const text = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`);
 const required = (name: string, max: number) => text(max).min(1, `${name} is required.`);
 const webUrl = text(500).refine((v) => !v || /^https?:\/\/\S+$/i.test(v), "Links must start with http:// or https://");
-const imageUrl = text(500).refine((v) => !v || /^(https?:\/\/\S+|\/api\/images\/\w+)$/i.test(v), "Upload an image or use a full link.");
+const imageUrl = text(500).refine((v) => !v || /^(https?:\/\/\S+|\/api\/images\/\w+|\/portfolio-cover\.webp)$/i.test(v), "Upload an image or use a full link.");
 const wholeNumber = z.coerce.number({ message: "Enter a number." }).int();
 
 const read = (form: FormData) => Object.fromEntries([...form].filter(([key]) => !key.startsWith("$")));
@@ -136,6 +136,8 @@ export async function saveTimeline(_: FormState, form: FormData): Promise<FormSt
 const profileSchema = z.object({
   name: required("Name", 100), title: required("Title", 100), typingWords: text(300), bio: required("Bio", 3000),
   email: z.string().trim().email("Enter a valid email address."), location: text(100),
+  photoUrl: imageUrl,
+  whatsapp: text(20).transform((v) => v.replace(/[\s()+-]/g, "")).refine((v) => /^(\d{8,15})?$/.test(v), "Enter the WhatsApp number with country code, digits only."),
   github: text(39).regex(/^[a-z\d-]*$/i, "Enter only the GitHub username."), linkedin: webUrl,
 });
 
@@ -147,9 +149,22 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
   });
 }
 
+const sectionSchema = z.object({
+  id: z.string(), kind: z.enum(["SERVICE", "STEP", "TESTIMONIAL", "FAQ"]),
+  title: required("Title", 150), body: text(1500), order: wholeNumber,
+});
+
+export async function saveSection(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  return save(async () => {
+    const { id, ...data } = sectionSchema.parse(read(form));
+    await (id ? db.sectionItem.update({ where: { id }, data }) : db.sectionItem.create({ data }));
+  });
+}
+
 // ---- Delete and inbox
 
-export async function remove(kind: "project" | "post" | "skill" | "timeline" | "message", id: string) {
+export async function remove(kind: "project" | "post" | "skill" | "timeline" | "section" | "message", id: string) {
   await requireAdmin();
   const where = { id: String(id) };
   switch (kind) {
@@ -157,6 +172,7 @@ export async function remove(kind: "project" | "post" | "skill" | "timeline" | "
     case "post": await db.post.deleteMany({ where }); break;
     case "skill": await db.skill.deleteMany({ where }); break;
     case "timeline": await db.timelineEntry.deleteMany({ where }); break;
+    case "section": await db.sectionItem.deleteMany({ where }); break;
     case "message": await db.message.deleteMany({ where }); break;
   }
   revalidatePath("/", "layout");

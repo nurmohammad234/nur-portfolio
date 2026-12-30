@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const links = [["Overview", "/admin"], ["Projects", "/admin/projects"], ["Posts", "/admin/posts"], ["Skills", "/admin/skills"], ["Timeline", "/admin/timeline"], ["Inbox", "/admin/messages"], ["Settings", "/admin/settings"]];
+const links = [["Overview", "/admin"], ["Projects", "/admin/projects"], ["Posts", "/admin/posts"], ["Skills", "/admin/skills"], ["Timeline", "/admin/timeline"], ["Sections", "/admin/sections"], ["Inbox", "/admin/messages"], ["Settings", "/admin/settings"]];
 
 export function AdminNav({ unread }: { unread: number }) {
   const path = usePathname();

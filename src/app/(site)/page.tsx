@@ -28,9 +28,9 @@ async function Repos({ username }: { username: string }) {
   }
   return (
     <>
-      <ul className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2">
         {repos.map((repo) => (
-          <li key={repo.id} className="bg-paper">
+          <li key={repo.id} className="border border-line hover:border-ink">
             <a href={repo.html_url} className="group flex h-full flex-col p-5">
               <span className="font-bold group-hover:underline group-hover:underline-offset-4">{repo.name}</span>
               <span className="mt-1 text-sm text-muted">{repo.description ?? "No description"}</span>
@@ -47,7 +47,7 @@ async function Repos({ username }: { username: string }) {
 }
 
 export default async function Home() {
-  const [profile, timeline, projects, skills, posts] = await Promise.all([
+  const [profile, timeline, projects, skills, posts, items] = await Promise.all([
     db.profile.findUnique({ where: { id: 1 } }),
     db.timelineEntry.findMany({ orderBy: { order: "desc" } }),
     db.project.findMany({
@@ -56,14 +56,17 @@ export default async function Home() {
     }),
     db.skill.findMany({ orderBy: [{ order: "asc" }, { name: "asc" }] }),
     db.post.findMany({ where: { published: true }, orderBy: { createdAt: "desc" }, take: 3 }),
+    db.sectionItem.findMany({ orderBy: { order: "asc" } }),
   ]);
   if (!profile) notFound();
+  const [services, steps, testimonials, faqs] = (["SERVICE", "STEP", "TESTIMONIAL", "FAQ"] as const).map((kind) => items.filter((i) => i.kind === kind));
   const categories = [...new Set(skills.map((s) => s.category))];
 
   return (
     <>
       <section className="wrap grid items-center gap-8 pt-12 md:grid-cols-[1.25fr_1fr] md:pt-16">
         <div className="min-w-0">
+          {profile.photoUrl && <img src={profile.photoUrl} alt={profile.name} className="mb-6 size-28 border border-line object-cover" />}
           <h1 className="text-[clamp(2rem,11.5vw,3rem)] [font-stretch:125%] [overflow-wrap:normal] sm:text-6xl lg:text-7xl">{profile.name}</h1>
           <p className="mt-5 min-h-[1.5em] text-xl sm:text-2xl"><Typing words={profile.typingWords.length ? profile.typingWords : [profile.title]} /></p>
           <p className="mt-6 max-w-[58ch] whitespace-pre-line leading-relaxed text-muted">{profile.bio}</p>
@@ -75,7 +78,37 @@ export default async function Home() {
         <div className="mx-auto w-full max-w-sm md:max-w-none"><Wireframe /></div>
       </section>
 
+      {services.length > 0 && (
+        <Section id="services" title="What I can do for you">
+          <ul className="grid border-t border-ink sm:grid-cols-2 sm:gap-x-12">
+            {services.map((s) => (
+              <li key={s.id} className="border-b border-line py-7">
+                <h3 className="text-2xl">{s.title}</h3>
+                <p className="mt-3 max-w-[48ch] leading-relaxed text-muted">{s.body}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
       <Section id="projects" title="Projects"><ProjectList projects={projects} /></Section>
+
+      {steps.length > 0 && (
+        <section id="process" aria-labelledby="process-title" className="mt-24 bg-ink py-20 text-paper">
+          <div className="wrap">
+            <h2 id="process-title" className="max-w-[18ch] text-3xl sm:text-4xl">We agree first, then I design</h2>
+            <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+              {steps.map((step, i) => (
+                <li key={step.id}>
+                  <span aria-hidden="true" className="text-5xl font-bold [font-stretch:125%]">{i + 1}</span>
+                  <h3 className="mt-4 text-xl">{step.title}</h3>
+                  <p className="mt-2 leading-relaxed opacity-80">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       <Section id="timeline" title="Experience and education">
         <ol className="border-l border-ink">
@@ -115,6 +148,21 @@ export default async function Home() {
         </div>
       </Section>
 
+      {testimonials.length > 0 && (
+        <Section id="testimonials" title="What clients say">
+          <ul className="grid gap-8 md:grid-cols-2">
+            {testimonials.map((t) => (
+              <li key={t.id}>
+                <figure className="flex h-full flex-col border border-line p-6">
+                  <blockquote className="whitespace-pre-line text-lg leading-relaxed">{t.body}</blockquote>
+                  <figcaption className="mt-auto pt-5 font-bold">{t.title}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
       <Section id="github" title="GitHub repositories">
         <Suspense fallback={<p className="text-muted">Loading repositories…</p>}><Repos username={profile.github} /></Suspense>
       </Section>
@@ -133,12 +181,26 @@ export default async function Home() {
         <Link href="/blog" className="btn-line mt-6">All articles</Link>
       </Section>
 
+      {faqs.length > 0 && (
+        <Section id="faq" title="Common questions">
+          <dl className="border-t border-line">
+            {faqs.map((f) => (
+              <div key={f.id} className="grid gap-2 border-b border-line py-6 md:grid-cols-2 md:gap-10">
+                <dt className="text-lg font-bold">{f.title}</dt>
+                <dd className="max-w-[60ch] whitespace-pre-line leading-relaxed text-muted">{f.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      )}
+
       <Section id="contact" title="Contact">
         <div className="grid gap-10 md:grid-cols-[1fr_1.6fr]">
           <div>
             <p className="max-w-[40ch] text-muted">Tell me what you need designed and what you have in mind.</p>
             <ul className="mt-6 grid gap-3">
               <li><a className="link" href={`mailto:${profile.email}`}>{profile.email}</a></li>
+              {profile.whatsapp && <li><a className="link" href={`https://wa.me/${profile.whatsapp}`}>WhatsApp</a></li>}
               <li><a className="link" href={profile.linkedin}>LinkedIn</a></li>
               <li><a className="link" href={`https://github.com/${profile.github}`}>GitHub</a></li>
             </ul>

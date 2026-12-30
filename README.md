@@ -8,8 +8,9 @@ A database-backed portfolio with a blog, contact inbox, analytics and a private 
 
 **Public site**
 - Sticky navigation with an accessible drawer on mobile
-- Hero with a typing effect and a 3D wireframe you can drag
+- Hero with a typing effect and a 3D wireframe you can drag and reshape
 - Resume page that prints or saves as PDF
+- Services, working process, testimonials and FAQ sections, hidden when empty
 - Timeline with expandable entries
 - Project search and multi-tag filtering, with a detail page for each project
 - Markdown blog with syntax highlighting, reading time, category tags and view counts
@@ -17,7 +18,7 @@ A database-backed portfolio with a blog, contact inbox, analytics and a private 
 - Light and dark themes that follow the operating system until the visitor chooses
 
 **Admin dashboard (`/admin`)**
-- Create, edit and delete projects (with image upload), posts (with live Markdown preview), skills and timeline entries
+- Create, edit and delete projects (with image upload), posts (with live Markdown preview), skills, timeline entries and home page sections
 - Inbox: read, mark as read, delete
 - Analytics: total views, 14-day chart, top pages, most viewed project, unread messages
 - Profile settings and password change

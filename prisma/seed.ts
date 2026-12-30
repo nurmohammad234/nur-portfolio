@@ -70,6 +70,8 @@ async function seedContent() {
         summary: "This website: a database-backed portfolio with its own admin dashboard, blog, inbox and analytics.",
         tags: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Tailwind CSS"],
         repoUrl: REPO,
+        imageUrl: "/portfolio-cover.webp",
+        liveUrl: "https://nur-portfolio-uu.vercel.app",
         description: "A portfolio that can be updated without touching code. Projects, posts, skills, timeline entries and profile details all come from PostgreSQL and are edited from a private dashboard.",
         architecture: "- **Next.js App Router** renders pages on the server and handles form submissions with server actions.\n- **PostgreSQL + Prisma** hold every piece of content, including uploaded images.\n- **Sessions**: passwords are hashed with bcrypt. The browser gets a random token in an HTTP-only cookie, and the database keeps only its SHA-256 hash.\n- **Vercel** builds the app, applies migrations and serves it.",
         challenges: "**Image uploads.** Vercel's file system is not persistent, so a normal upload folder would lose its files. Images are resized in the browser, checked on the server and stored in PostgreSQL.\n\n**Theme flash.** Reading the visitor's theme after the page loads causes a white flash in dark mode. A small inline script now sets the theme before the first paint.",

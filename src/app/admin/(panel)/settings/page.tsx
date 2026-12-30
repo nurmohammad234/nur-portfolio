@@ -15,6 +15,8 @@ export default async function SettingsPage() {
         { name: "title", label: "Title", value: p.title, required: true },
         { name: "typingWords", label: "Typing effect, separated by commas", value: p.typingWords.join(", "), wide: true },
         { name: "bio", label: "Bio", type: "textarea", value: p.bio, wide: true, required: true },
+        { name: "photoUrl", label: "Profile photo", type: "image", value: p.photoUrl },
+        { name: "whatsapp", label: "WhatsApp number", value: p.whatsapp, hint: "With country code, for example 8801XXXXXXXXX. Leave empty to hide it." },
         { name: "email", label: "Public email", type: "email", value: p.email, required: true },
         { name: "location", label: "Location", value: p.location },
         { name: "github", label: "GitHub username", value: p.github },

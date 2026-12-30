@@ -40,6 +40,8 @@ model Profile {
   github      String
   linkedin    String
   location    String   @default("")
+  photoUrl    String   @default("")
+  whatsapp    String   @default("")
 }
 
 model Project {
@@ -95,6 +97,21 @@ model TimelineEntry {
   period  String       @default("")
   details String       @default("")
   order   Int          @default(0)
+}
+
+enum SectionKind {
+  SERVICE
+  STEP
+  TESTIMONIAL
+  FAQ
+}
+
+model SectionItem {
+  id    String      @id @default(cuid())
+  kind  SectionKind
+  title String
+  body  String      @default("")
+  order Int         @default(0)
 }
 
 model Message {

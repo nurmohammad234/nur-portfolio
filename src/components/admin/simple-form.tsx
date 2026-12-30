@@ -1,9 +1,10 @@
 "use client";
 import { startTransition, useActionState, useRef } from "react";
 import type { FormState } from "@/app/admin/actions";
+import { ImageField } from "./image-field";
 
 export type FieldDef = {
-  name: string; label: string; value?: string | number; type?: "text" | "number" | "email" | "url" | "password" | "textarea" | "select";
+  name: string; label: string; value?: string | number; type?: "text" | "number" | "email" | "url" | "password" | "textarea" | "select" | "image";
   options?: [string, string][]; hint?: string; wide?: boolean; required?: boolean; min?: number; max?: number; autoComplete?: string;
 };
 
@@ -31,6 +32,7 @@ export function SimpleForm({ id = "", formKey, fields, submit, resetOnSave, acti
     <form ref={ref} onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="id" value={id} />
       {fields.map((f) => {
+        if (f.type === "image") return <div key={f.name} className="sm:col-span-2"><ImageField name={f.name} label={f.label} value={String(f.value ?? "")} /></div>;
         const props = { id: `${formKey}-${f.name}`, name: f.name, className: "field", defaultValue: f.value ?? "", required: f.required };
         return (
           <div key={f.name} className={f.wide ? "sm:col-span-2" : ""}>

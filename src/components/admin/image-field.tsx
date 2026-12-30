@@ -11,7 +11,7 @@ async function shrink(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject()), "image/webp", 0.85));
 }
 
-export function ImageField({ value }: { value: string }) {
+export function ImageField({ value, name = "imageUrl", label = "Image" }: { value: string; name?: string; label?: string }) {
   const [url, setUrl] = useState(value);
   const [status, setStatus] = useState("");
 
@@ -25,7 +25,7 @@ export function ImageField({ value }: { value: string }) {
       const body = await res.json();
       if (!res.ok) return setStatus(body.error);
       setUrl(body.url);
-      setStatus("Uploaded. Save the project to keep it.");
+      setStatus("Uploaded. Save to keep it.");
     } catch {
       setStatus("The upload failed. Try a JPG, PNG or WebP image.");
     }
@@ -33,9 +33,9 @@ export function ImageField({ value }: { value: string }) {
 
   return (
     <div>
-      <label className="label" htmlFor="image-file">Image</label>
-      <input type="hidden" name="imageUrl" value={url} />
-      {url && <img src={url} alt="Current project image" className="mb-3 max-h-56 border border-line" />}
+      <label className="label" htmlFor="image-file">{label}</label>
+      <input type="hidden" name={name} value={url} />
+      {url && <img src={url} alt="Current image" className="mb-3 max-h-56 border border-line" />}
       <div className="flex flex-wrap items-center gap-3">
         <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" className="max-w-full text-sm file:mr-3 file:min-h-11 file:border file:border-line file:bg-paper file:px-4 file:font-semibold file:text-ink" onChange={(e) => upload(e.target.files?.[0])} />
         {url && <button type="button" className="min-h-11 px-3 text-sm font-semibold" onClick={() => { setUrl(""); setStatus("Image removed. Save to confirm."); }}>Remove image</button>}

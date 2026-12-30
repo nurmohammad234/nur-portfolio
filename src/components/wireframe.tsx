@@ -1,11 +1,30 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const RINGS = 28, SIDES = 14, R = 1, r = 0.42;
+const RINGS = 32, SIDES = 14;
+type Point = [number, number, number];
+const { sin, cos, PI, sign, abs } = Math;
+const power = (v: number, e: number) => sign(v) * abs(v) ** e;
 
-/** A torus mesh drawn like a 3D modeling viewport. Drag to rotate it. */
+/** Every shape is the same grid of points, so one can morph into another. */
+const shapes: Record<string, (u: number, v: number) => Point> = {
+  Torus: (u, v) => [(1 + 0.42 * cos(v)) * cos(u), (1 + 0.42 * cos(v)) * sin(u), 0.42 * sin(v)],
+  Sphere: (u, v) => [1.25 * cos(u) * sin(v), 1.25 * sin(u) * sin(v), 1.25 * cos(v)],
+  Cube: (u, v) => [power(cos(u), 0.3) * power(sin(v), 0.3), power(sin(u), 0.3) * power(sin(v), 0.3), power(cos(v), 0.3)],
+  Twist: (u, v) => {
+    const a = v + u * 1.5, w = 0.42 * power(cos(a), 0.4), h = 0.42 * power(sin(a), 0.4);
+    return [(1 + w) * cos(u), (1 + w) * sin(u), h];
+  },
+};
+const names = Object.keys(shapes);
+const build = (name: string) => Array.from({ length: RINGS }, (_, i) =>
+  Array.from({ length: SIDES }, (_, j) => shapes[name]((i / RINGS) * PI * 2, (j / SIDES) * PI * 2)));
+
+/** A mesh drawn like a 3D modeling viewport. Drag to rotate it, or pick another shape. */
 export function Wireframe() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const show = useRef<(name: string) => void>(() => {});
+  const [shape, setShape] = useState(names[0]);
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -13,12 +32,10 @@ export function Wireframe() {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let ax = 0.95, ay = 0.4, vx = 0, vy = 0.004, frame = 0, dragging = false, visible = true, lastX = 0, lastY = 0;
 
-    const mesh = Array.from({ length: RINGS }, (_, i) =>
-      Array.from({ length: SIDES }, (_, j) => {
-        const u = (i / RINGS) * Math.PI * 2, v = (j / SIDES) * Math.PI * 2;
-        return [(R + r * Math.cos(v)) * Math.cos(u), (R + r * Math.cos(v)) * Math.sin(u), r * Math.sin(v)];
-      }),
-    );
+    const mesh = build(names[0]);
+    let target = mesh;
+    const morph = (amount: number) => mesh.forEach((ring, i) => ring.forEach((p, j) => p.forEach((n, k) => { p[k] = n + (target[i][j][k] - n) * amount; })));
+    show.current = (name) => { target = build(name); if (still) { morph(1); draw(); } };
 
     function draw() {
       const size = canvas.clientWidth, dpr = Math.min(devicePixelRatio, 2);
@@ -44,6 +61,7 @@ export function Wireframe() {
       }));
     }
     function loop() {
+      if (target !== mesh) morph(0.09);
       if (!dragging) { ax += vx; ay += vy; vx *= 0.95; vy += (0.004 - vy) * 0.03; }
       draw();
       frame = visible ? requestAnimationFrame(loop) : 0;
@@ -81,5 +99,15 @@ export function Wireframe() {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden="true" className="aspect-square w-full cursor-grab touch-pan-y active:cursor-grabbing" />;
+  return (
+    <div>
+      <canvas ref={ref} aria-hidden="true" className="aspect-square w-full cursor-grab touch-pan-y active:cursor-grabbing" />
+      <div role="group" aria-label="Choose a 3D shape" className="flex flex-wrap justify-center gap-2">
+        {names.map((name) => (
+          <button key={name} type="button" aria-pressed={shape === name} onClick={() => { setShape(name); show.current(name); }}
+            className="min-h-11 border border-line px-3 text-sm hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper">{name}</button>
+        ))}
+      </div>
+    </div>
+  );
 }
